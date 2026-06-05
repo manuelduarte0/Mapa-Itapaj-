@@ -12,7 +12,6 @@
       z-index: 1000; background: white; padding: 8px 16px; border-radius: 8px;
       font-family: Arial; font-weight: bold; box-shadow: 0 2px 6px rgba(0,0,0,0.3);
     }
-    .leaflet-control-layers { font-size: 14px; }
   </style>
 </head>
 <body>
@@ -23,21 +22,22 @@
   <script>
     var map = L.map('map').setView([-3.6869, -39.5819], 13);
 
-    // Camada 1: Satélite puro
-    var satelite = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
-      attribution: 'Tiles &copy; Esri'
+    // Camada Google Híbrido = Satélite + Ruas + Nomes TUDO JUNTO
+    var googleHybrid = L.tileLayer('https://{s}.google.com/vt/lyrs=s,h&x={x}&y={y}&z={z}',{
+      maxZoom: 20,
+      subdomains:['mt0','mt1','mt2','mt3'],
+      attribution: '&copy; Google Maps'
+    }).addTo(map);
+
+    // Camada só satélite
+    var googleSatelite = L.tileLayer('https://{s}.google.com/vt/lyrs=s&x={x}&y={y}&z={z}',{
+      maxZoom: 20,
+      subdomains:['mt0','mt1','mt2','mt3']
     });
 
-    // Camada 2: Híbrido = Satélite + Ruas e Nomes
-    var hibrido = L.layerGroup([
-      L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'),
-      L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}')
-    ]).addTo(map);
-
-    // Controle pra trocar entre Satélite e Híbrido
     var baseMaps = {
-      "Satélite + Ruas": hibrido,
-      "Apenas Satélite": satelite
+      "Satélite + Ruas + Nomes": googleHybrid,
+      "Apenas Satélite": googleSatelite
     };
     L.control.layers(baseMaps).addTo(map);
 
