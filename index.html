@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html>
 <head>
-  <title>Mapa Satélite - Itapajé CE</title>
+  <title>Mapa Completo - Itapajé CE</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <style>
@@ -12,6 +12,7 @@
       z-index: 1000; background: white; padding: 8px 16px; border-radius: 8px;
       font-family: Arial; font-weight: bold; box-shadow: 0 2px 6px rgba(0,0,0,0.3);
     }
+    .leaflet-control-layers { font-size: 14px; }
   </style>
 </head>
 <body>
@@ -20,23 +21,45 @@
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script>
-    var map = L.map('map').setView([-3.6869, -39.5819], 14);
+    var map = L.map('map').setView([-3.6869, -39.5819], 13);
 
-    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+    // Camada 1: Satélite puro
+    var satelite = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
       attribution: 'Tiles &copy; Esri'
-    }).addTo(map);
+    });
 
-    L.marker([-3.6869, -39.5819]).addTo(map)
-      .bindPopup('<b>Centro de Itapajé</b><br>Praça da Matriz');
+    // Camada 2: Híbrido = Satélite + Ruas e Nomes
+    var hibrido = L.layerGroup([
+      L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'),
+      L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}')
+    ]).addTo(map);
 
-    L.marker([-3.6725, -39.5901]).addTo(map)
-      .bindPopup('<b>Açude Ipuzinho</b>');
+    // Controle pra trocar entre Satélite e Híbrido
+    var baseMaps = {
+      "Satélite + Ruas": hibrido,
+      "Apenas Satélite": satelite
+    };
+    L.control.layers(baseMaps).addTo(map);
 
-    L.marker([-3.6980, -39.5750]).addTo(map)
-      .bindPopup('<b>Estátua de São Francisco</b>');
+    // MARCADORES - CENTRO E PONTOS TURÍSTICOS
+    L.marker([-3.6869, -39.5819]).addTo(map).bindPopup('<b>Praça da Matriz</b><br>Centro de Itapajé');
+    L.marker([-3.6980, -39.5750]).addTo(map).bindPopup('<b>Estátua de São Francisco</b><br>Ponto turístico');
+    L.marker([-3.6725, -39.5901]).addTo(map).bindPopup('<b>Açude Ipuzinho</b>');
+    L.marker([-3.6910, -39.5890]).addTo(map).bindPopup('<b>Serra da Uruburetama</b>');
+    L.marker([-3.6550, -39.6100]).addTo(map).bindPopup('<b>Serrote do Meio</b>');
+    L.marker([-3.7100, -39.5600]).addTo(map).bindPopup('<b>Pedra do Frade</b>');
 
-    L.marker([-3.6910, -39.5890]).addTo(map)
-      .bindPopup('<b>Serra da Uruburetama</b>');
+    // MARCADORES - DISTRITOS
+    L.marker([-3.7500, -39.6200]).addTo(map).bindPopup('<b>Iratinga</b><br>Distrito');
+    L.marker([-3.6300, -39.5300]).addTo(map).bindPopup('<b>Pitombeiras</b><br>Distrito');
+    L.marker([-3.8000, -39.5500]).addTo(map).bindPopup('<b>Soledade</b><br>Distrito');
+    L.marker([-3.5900, -39.6500]).addTo(map).bindPopup('<b>Barateiro</b><br>Distrito');
+    L.marker([-3.7200, -39.4800]).addTo(map).bindPopup('<b>Aguaí</b><br>Distrito');
+
+    // MARCADORES - ÚTEIS
+    L.marker([-3.6830, -39.5850]).addTo(map).bindPopup('<b>Rodoviária de Itapajé</b>');
+    L.marker([-3.6900, -39.5780]).addTo(map).bindPopup('<b>Hospital Municipal</b><br>João Ferreira Gomes');
+    L.marker([-3.6840, -39.5800]).addTo(map).bindPopup('<b>Mercado Central</b>');
   </script>
 </body>
 </html>
